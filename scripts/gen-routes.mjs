@@ -1,6 +1,6 @@
-// Scans endpoints/ and writes netlify/functions/routes.gen.ts with static imports,
+// Scans endpoints/ and writes netlify/generated/routes.gen.ts with static imports,
 // so the Netlify bundler includes every endpoint. Run automatically at build.
-import { readdirSync, statSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 
 const root = "endpoints";
@@ -31,5 +31,6 @@ routes.forEach((r, i) => (out += `  "${r.method} ${r.path}": r${i},\n`));
 out += "};\n\nexport const middleware: Record<string, { before: Function }> = {\n";
 mids.forEach((m, i) => (out += `  "${m.folder}": m${i},\n`));
 out += "};\n";
-writeFileSync("netlify/functions/routes.gen.ts", out);
+mkdirSync("netlify/generated", { recursive: true });
+writeFileSync("netlify/generated/routes.gen.ts", out);
 console.log(`Routes: ${routes.length}, middleware folders: ${mids.length}`);
