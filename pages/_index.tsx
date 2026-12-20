@@ -12,7 +12,7 @@ import { ReceiptCard } from "../components/ReceiptCard";
 import styles from "./_index.module.css";
 import { LanguageSwitch, tr, useLanguage } from "../helpers/language";
 
-const upiLink = `upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=${encodeURIComponent("Allwyn Housing Colony")}&cu=INR`;
+  const upiLink = `upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=${encodeURIComponent("Allwyn Housing Colony")}&cu=INR`;
 const HELPLINE = "919885581555";
 const WARN_AT = 900;
 
