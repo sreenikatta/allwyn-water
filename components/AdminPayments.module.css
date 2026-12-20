@@ -1,0 +1,10 @@
+.cards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+}
+
+.search {
+  flex: 1;
+  min-width: 200px;
+}

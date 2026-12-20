@@ -1,0 +1,56 @@
+.page {
+  min-height: 100vh;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-family-base);
+  line-height: 1.6;
+}
+
+.top {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  padding: var(--spacing-3) var(--spacing-4);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--spacing-3);
+  flex-wrap: wrap;
+}
+
+.org {
+  margin: 0;
+  font-weight: 700;
+}
+
+.orgEn {
+  margin: 0;
+  font-size: 0.78rem;
+  opacity: 0.85;
+}
+
+.who {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  font-size: 0.85rem;
+}
+
+.main {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: var(--spacing-4);
+}
+
+.tabs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+}
+
+.back {
+  display: block;
+  text-align: center;
+  padding: var(--spacing-4);
+  font-size: 0.8rem;
+  color: var(--muted-foreground);
+}

@@ -1,0 +1,87 @@
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Telugu:wght@400;500;600;700&family=Noto+Serif+Telugu:wght@500;700&family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+:root {
+  /* Overlay layers */
+  --z-overlay: 400;
+
+  --z-spotlight: 1000; /* Tutorial spotlights/guided help */
+
+  /* System layers */
+  --z-critical: 2000; /* Critical system notifications */
+
+  /* spacing */
+  --spacing-1: 0.25rem;
+  --spacing-2: 0.5rem;
+  --spacing-3: 0.75rem;
+  --spacing-4: 1rem;
+  --spacing-6: 1.5rem;
+  --spacing-8: 2rem;
+  --spacing-12: 3rem;
+  --spacing-16: 4rem;
+  --spacing-20: 5rem;
+}
+
+:root {
+  --background: #f6f1e7;
+  --foreground: #1d2433;
+
+  --surface: #fbf8f1;
+  --surface-foreground: #1d2433;
+  --sidebar: #efe8d8;
+  --sidebar-foreground: #1d2433;
+  --card: #fffdf8;
+  --card-foreground: #1d2433;
+  --popup: #fffdf8;
+  --popup-foreground: #1d2433;
+
+  --primary: #1f4e5f;
+  --primary-foreground: #fdfaf2;
+  --secondary: #e8dfca;
+  --secondary-foreground: #1d2433;
+  --accent: #d28a1f;
+  --accent-foreground: #1d1507;
+  --muted: #ece4d2;
+  --muted-foreground: #645f52;
+
+  --success: #2f7d4f;
+  --success-foreground: #ffffff;
+  --error: #b4332b;
+  --error-foreground: #ffffff;
+  --warning: #9a6410;
+  --warning-foreground: #ffffff;
+  --info: #2f6f9f;
+  --info-foreground: #ffffff;
+  --info-hover: #285f89;
+  --info-active: #214f73;
+
+  --border: #d9cfb8;
+
+  --font-family-base: 'Noto Sans Telugu', 'Inter', system-ui, sans-serif;
+  --font-family-display: 'Fraunces', 'Noto Serif Telugu', Georgia, serif;
+  --font-family-monospace: 'JetBrains Mono', 'Inter', 'Noto Sans Telugu', ui-monospace, monospace;
+  --font-family-cursive: 'Fraunces', serif;
+
+  --shadow: 0 1px 2px rgba(29, 36, 51, 0.06);
+  --shadow-md: 0 4px 12px rgba(29, 36, 51, 0.08);
+  --shadow-lg: 0 16px 40px rgba(29, 36, 51, 0.16);
+  --shadow-focus: 0 0 0 3px rgba(31, 78, 95, 0.28);
+
+  --radius-sm: 4px;
+  --radius: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-full: 999px;
+
+  --animation-duration-fast: 120ms;
+  --animation-duration-normal: 200ms;
+  --animation-duration-slow: 360ms;
+
+  --chart-color-1: #1f4e5f;
+  --chart-color-2: #d28a1f;
+  --chart-color-3: #2f7d4f;
+  --chart-color-4: #b4332b;
+  --chart-color-5: #6b5b95;
+}
+
+.dark {
+}

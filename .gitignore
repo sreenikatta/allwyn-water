@@ -1,0 +1,5 @@
+node_modules
+dist
+android
+netlify/functions/routes.gen.ts
+.env

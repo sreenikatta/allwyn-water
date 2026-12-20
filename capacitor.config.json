@@ -1,0 +1,12 @@
+{
+  "appId": "in.woodz.allwynwater",
+  "appName": "Allwyn Colony Water Bill",
+  "webDir": "dist",
+  "server": {
+    "url": "https://REPLACE-WITH-YOUR-SITE.netlify.app",
+    "cleartext": false
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}

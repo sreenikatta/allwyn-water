@@ -1,0 +1,258 @@
+.page {
+  min-height: 100vh;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-family-base);
+  line-height: 1.6;
+  display: flex;
+  flex-direction: column;
+}
+
+.top {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  padding: var(--spacing-4);
+  text-align: center;
+}
+
+.org {
+  margin: 0;
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+.orgEn {
+  margin: 0;
+  font-size: 0.8rem;
+  opacity: 0.85;
+}
+
+.main {
+  flex: 1;
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: var(--spacing-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+}
+
+.login {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-6) var(--spacing-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+  margin-top: var(--spacing-4);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-family-display);
+  font-size: 1.8rem;
+}
+
+.titleEn {
+  margin: 0 0 var(--spacing-3);
+  color: var(--muted-foreground);
+}
+
+.label {
+  font-weight: 600;
+  font-size: 0.9rem;
+  margin-top: var(--spacing-2);
+}
+
+.codeInput {
+  font-family: var(--font-family-monospace);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.error {
+  margin: var(--spacing-2) 0 0;
+  color: var(--error);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.hint {
+  margin: var(--spacing-2) 0 0;
+  color: var(--muted-foreground);
+  font-size: 0.82rem;
+}
+
+.warn {
+  background: var(--error);
+  color: var(--error-foreground);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  padding: var(--spacing-2) 0;
+}
+
+.marquee {
+  white-space: nowrap;
+  display: inline-block;
+  padding-left: 100%;
+  animation: scroll 22s linear infinite;
+  font-weight: 600;
+}
+
+@keyframes scroll {
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+.plot {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-4);
+}
+
+.plotHead {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--spacing-3);
+  align-items: flex-start;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: var(--spacing-3);
+}
+
+.plotNo {
+  margin: 0;
+  font-family: var(--font-family-display);
+  font-size: 1.6rem;
+}
+
+.owner {
+  margin: 0;
+  color: var(--muted-foreground);
+}
+
+.due {
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+}
+
+.dueLabel {
+  font-size: 0.75rem;
+  color: var(--muted-foreground);
+}
+
+.dueAmount,
+.dueClear {
+  font-family: var(--font-family-monospace);
+  font-size: 1.6rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.dueAmount {
+  color: var(--accent);
+  filter: brightness(0.75);
+}
+
+.dueClear {
+  color: var(--success);
+}
+
+.advance {
+  margin: var(--spacing-2) 0 0;
+  padding: var(--spacing-2) var(--spacing-3);
+  background: var(--muted);
+  border-radius: var(--radius);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.sectionTitle {
+  margin: var(--spacing-4) 0 var(--spacing-2);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--spacing-3);
+  padding: var(--spacing-3) 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.rowLabel {
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+
+.rowSub {
+  font-size: 0.8rem;
+  color: var(--muted-foreground);
+}
+
+.rowRight {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--spacing-1);
+}
+
+.num {
+  font-family: var(--font-family-monospace);
+  font-variant-numeric: tabular-nums;
+}
+
+.empty {
+  color: var(--muted-foreground);
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+.receipts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+}
+
+.pay {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-4);
+}
+
+.upi {
+  font-family: var(--font-family-monospace);
+}
+
+.payActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-2);
+  margin-top: var(--spacing-3);
+}
+
+.logout {
+  align-self: center;
+}
+
+.footer {
+  text-align: center;
+  padding: var(--spacing-4);
+  font-size: 0.8rem;
+}
+
+.footer a {
+  color: var(--muted-foreground);
+}
