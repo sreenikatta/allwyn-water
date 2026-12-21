@@ -2,9 +2,9 @@ import { useState } from "react";
 import { Link } from "react-router";
 import { useMutation } from "@tanstack/react-query";
 import { Copy, LogOut, MessageCircle } from "lucide-react";
-import { QRCodeSVG } from "qrcode.react";
 import { postConsumerLookup, type PlotView } from "../endpoints/consumer/lookup_POST.schema";
 import { money } from "../helpers/money";
+import { toast } from "../helpers/toast";
 import { Badge } from "../components/Badge";
 import { Button } from "../components/Button";
 import { Input } from "../components/Input";
@@ -12,7 +12,7 @@ import { ReceiptCard } from "../components/ReceiptCard";
 import styles from "./_index.module.css";
 import { LanguageSwitch, tr, useLanguage } from "../helpers/language";
 
-    const upiLink = `upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=${encodeURIComponent("Allwyn Housing Colony")}&am=${totalDue.toFixed(2)}&cu=INR&tn=${encodeURIComponent("Water bill payment")}`;
+const UPI_ID = "allwy93969@barodampay";
 const HELPLINE = "919885581555";
 const WARN_AT = 900;
 
@@ -117,11 +117,11 @@ export default function IndexPage() {
   const copyUpi = async () => {
     try {
       await navigator.clipboard.writeText(UPI_ID);
+      toast.success(tr(language, "UPI ID కాపీ అయింది", "UPI ID copied"));
     } catch {
-      /* clipboard blocked; the ID is visible to copy by hand */
+      toast(tr(language, "పైన ఉన్న UPI IDని మీరే కాపీ చేయండి", "Please copy the UPI ID shown above"));
     }
   };
-  const upiLink = `upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=${encodeURIComponent("Allwyn Housing Colony")}&am=${totalDue.toFixed(2)}&cu=INR&tn=${encodeURIComponent("Water bill payment")}`;
 
   const logout = () => {
     lookup.reset();
@@ -202,19 +202,15 @@ export default function IndexPage() {
               <p>
                 UPI ID: <strong className={styles.upi}>{UPI_ID}</strong>
               </p>
-              <div style={{ display: "grid", justifyItems: "center", gap: 8, margin: "16px 0" }}>
-                <QRCodeSVG value={upiLink} size={184} level="H" includeMargin />
-                <strong>{tr(language, `ఏదైనా UPI యాప్‌తో ${money.rupees(totalDue)} చెల్లించండి`, `Pay ${money.rupees(totalDue)} using any UPI app`)}</strong>
-                <Button asChild size="lg" disabled={totalDue <= 0}>
-                  <a href={upiLink}>{tr(language, "ఇప్పుడే చెల్లించండి · UPI", "Pay now · UPI")}</a>
-                </Button>
-              </div>
+              <p>
+                <strong>{tr(language, `చెల్లించాల్సిన మొత్తం: ${money.rupees(totalDue)}`, `Amount to pay: ${money.rupees(totalDue)}`)}</strong>
+              </p>
               <p className={styles.hint}>
-                {tr(language, "UPI బటన్ తెరుచుకోకపోతే QR కోడ్ స్కాన్ చేయండి లేదా UPI ID కాపీ చేయండి. చెల్లించిన తర్వాత UTR / స్క్రీన్‌షాట్‌ను కమిటీకి వాట్సాప్ చేయండి. అడ్మిన్ ఆమోదించిన తర్వాత మీ రసీదు ఇక్కడ కనిపిస్తుంది.", "If the UPI button does not open, scan the QR code or copy the UPI ID. Then WhatsApp your payment screenshot / UTR to the committee. Your receipt appears here after admin approval.")}
+                {tr(language, "పై UPI IDని కాపీ చేసి, మీ UPI యాప్‌లో (PhonePe, Google Pay, Paytm మొదలైనవి) \"UPI IDకి చెల్లించండి\" ఎంచుకుని చెల్లించండి. చెల్లించిన తర్వాత UTR / స్క్రీన్‌షాట్‌ను కమిటీకి వాట్సాప్ చేయండి. బ్యాంక్ ఖాతాలో నిర్ధారించుకున్న తర్వాత కమిటీ రసీదు జారీ చేస్తుంది; అది ఇక్కడ కనిపిస్తుంది.", "Copy the UPI ID above and pay it from any UPI app (PhonePe, Google Pay, Paytm, etc.) using \"Pay to UPI ID\". Then WhatsApp the UTR / screenshot to the committee. The committee issues your receipt after confirming the payment in the bank account, and it will appear here.")}
               </p>
               <div className={styles.payActions}>
-                <Button variant="outline" size="sm" onClick={copyUpi}>
-                  <Copy size={14} /> {tr(language, "UPI ID కాపీ చేయి", "Copy UPI ID")}
+                <Button size="lg" onClick={copyUpi}>
+                  <Copy size={16} /> {tr(language, "UPI ID కాపీ చేయి", "Copy UPI ID")}
                 </Button>
                 <Button asChild variant="outline" size="sm">
                   <a

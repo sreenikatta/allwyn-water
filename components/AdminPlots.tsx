@@ -1,11 +1,12 @@
 import { useMemo, useRef, useState } from "react";
 import * as XLSX from "xlsx";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Download, KeyRound, MessageCircle, Pencil, Plus, Upload } from "lucide-react";
+import { Download, KeyRound, MessageCircle, Pencil, Plus, Trash2, Upload } from "lucide-react";
 import type { z } from "zod";
 import { getAdminConsumers, type ConsumerRow } from "../endpoints/admin/consumers_GET.schema";
 import { postAdminConsumer } from "../endpoints/admin/consumer_POST.schema";
 import { postAdminConsumerCodeReset } from "../endpoints/admin/consumerCodeReset_POST.schema";
+import { postAdminConsumerDelete } from "../endpoints/admin/consumerDelete_POST.schema";
 import { postOpeningBalance } from "../endpoints/admin/openingBalance_POST.schema";
 import { postAdminConsumersImport, rowSchema } from "../endpoints/admin/consumersImport_POST.schema";
 import { adminSession } from "../helpers/adminSession";
@@ -219,6 +220,7 @@ export const AdminPlots = ({ role }: { role: "super_admin" | "treasurer" | "secr
   const [openingTarget, setOpeningTarget] = useState<ConsumerRow | null>(null);
   const [openingAmount, setOpeningAmount] = useState("");
   const [openingReason, setOpeningReason] = useState("");
+  const [removing, setRemoving] = useState<ConsumerRow | null>(null);
 
   const q = useQuery({
     queryKey: ["admin", "consumers"],
@@ -260,6 +262,15 @@ export const AdminPlots = ({ role }: { role: "super_admin" | "treasurer" | "secr
       setOpeningReason("");
     },
     onError: (error) => toast.error(tr(language, "ప్రారంభ బకాయి సవరణ విఫలమైంది", "Opening balance correction failed"), { description: error.message }),
+  });
+
+  const removePlot = useMutation({
+    mutationFn: (consumerId: number) => postAdminConsumerDelete({ consumerId }, adminSession.init()),
+    onSuccess: (res) => {
+      qc.invalidateQueries({ queryKey: ["admin"] });
+      toast.success(tr(language, `ప్లాట్ ${res.plotNo} తొలగించబడింది`, `Plot ${res.plotNo} removed`));
+      setRemoving(null);
+    },
   });
 
   const all = q.data?.consumers ?? [];
@@ -357,6 +368,9 @@ export const AdminPlots = ({ role }: { role: "super_admin" | "treasurer" | "secr
                           {role === "super_admin" && <Button size="icon-sm" variant="ghost" aria-label={tr(language, `${c.plotNo} సెక్యూరిటీ కోడ్ మార్చు`, `Change security code for ${c.plotNo}`)} disabled={resetCode.isPending} onClick={() => setCodeTarget(c)}>
                             <KeyRound size={14} />
                           </Button>}
+                          {role === "super_admin" && <Button size="icon-sm" variant="ghost" aria-label={tr(language, `${c.plotNo} తొలగించు`, `Remove ${c.plotNo}`)} onClick={() => { removePlot.reset(); setRemoving(c); }}>
+                            <Trash2 size={14} />
+                          </Button>}
                           {link && (
                             <Button asChild size="icon-sm" variant="ghost">
                               <a href={link} target="_blank" rel="noopener noreferrer" aria-label={tr(language, `${c.plotNo}కు కోడ్ పంపండి`, `Send code to ${c.plotNo}`)}>
@@ -415,6 +429,25 @@ export const AdminPlots = ({ role }: { role: "super_admin" | "treasurer" | "secr
           <DialogFooter>
             <Button variant="outline" onClick={() => setOpeningTarget(null)}>{tr(language, "రద్దు", "Cancel")}</Button>
             <Button disabled={!openingTarget || openingAmount === "" || !openingReason.trim() || openingReason.trim().length < 3 || correctOpening.isPending} onClick={() => correctOpening.mutate()}>{correctOpening.isPending ? "…" : tr(language, "బకాయి సవరించు", "Save correction")}</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={!!removing} onOpenChange={(open) => { if (!open) setRemoving(null); }}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{tr(language, "ప్లాట్ తొలగించాలా?", "Remove plot?")}</DialogTitle>
+            <DialogDescription>
+              {removing ? `${removing.plotNo} · ${removing.name}. ` : ""}
+              {tr(language, "ఈ ప్లాట్‌ను, దాని బిల్లులు మరియు బకాయి రికార్డులతో సహా శాశ్వతంగా తొలగిస్తుంది; తిరిగి తెచ్చుకోలేరు. రసీదులు ఉంటే ముందు వాటిని రద్దు చేయండి, లేదా ప్లాట్‌ను నిష్క్రియంగా మార్చండి.", "This permanently deletes the plot with its bills and dues records and cannot be undone. If it has receipts, void them first, or mark the plot inactive instead.")}
+            </DialogDescription>
+          </DialogHeader>
+          {removePlot.error && <p className={shared.error}>{removePlot.error.message}</p>}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setRemoving(null)}>{tr(language, "వద్దు", "Keep")}</Button>
+            <Button variant="destructive" disabled={!removing || removePlot.isPending} onClick={() => removing && removePlot.mutate(removing.id)}>
+              {removePlot.isPending ? "…" : tr(language, "తొలగించు", "Remove plot")}
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

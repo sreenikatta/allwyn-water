@@ -72,10 +72,11 @@ ${r.voided ? `<div class="void">${t("రద్దు", "VOID")}</div>` : ""}
 <h1>${t("ఆల్విన్ హౌసింగ్ కాలనీ వెల్ఫేర్ అసోసియేషన్", "Allwyn Housing Colony Welfare Association")}</h1>
 <div class="sub">${t("రిజి. నం. 3248 · ఆల్విన్ కాలనీ, ఫేజ్-II, కూకట్‌పల్లి, హైదరాబాద్", "Regd. No. 3248 · Allwyn Colony, Phase-II, Kukatpally, Hyderabad")}</div>
 <div class="title">${t("రసీదు", "RECEIPT")}</div>
-<div class="row"><span>${t("నంబర్", "No.")} <b>${esc(r.receiptNo)}</b></span><span>${t("తేదీ", "Date")}: <b>${money.date(r.payDate)}</b></span></div>
+<div class="row"><span>${t("నంబర్", "No.")} <b>${esc(r.receiptNo)}</b></span><span>${t("తేదీ", "Date")}: <b>${money.date(r.receiptDate)}</b></span></div>
 <div class="row"><span>${t("ఇంటి నంబర్", "House No.")}: <b>${esc(r.plotNo)}</b></span></div>
 <div class="row"><span>${t("చెల్లించినవారు", "Received from")} <b>${esc(r.name)}</b></span></div>
 <div class="row"><span>${t("అక్షరాలా రూపాయలు", "A sum of Rupees")} <b>${language === "te" ? inWordsTelugu(r.amount) : inWords(r.amount)} ${t("మాత్రమే", "only")}</b></span></div>
+<div class="row"><span>${t("చెల్లింపు తేదీ", "Payment date")}: <b>${money.date(r.payDate)}</b></span></div>
 <div class="row"><span>${t("చెల్లింపు విధానం", "By")} ${esc(money.mode(r.payMode, language === "te" ? "te-IN" : "en-IN"))}${r.refNo ? ` · Ref. ${esc(r.refNo)}` : ""}</span></div>
 <div class="row"><span>${t("నీటి బిల్లు నిమిత్తం", "Towards water bill")}</span></div>
 <table>${lines}</table>

@@ -11,6 +11,8 @@ export async function handle(request: Request, { admin }: Context) {
     const input = schema.parse(superjson.parse(await request.text()));
     if (Number.isNaN(Date.parse(input.payDate))) httpFail.raise("Payment date is not valid", 400);
     if (input.payDate > periods.today()) httpFail.raise("Payment date cannot be in the future", 400);
+    if (Number.isNaN(Date.parse(input.receiptDate))) httpFail.raise("Receipt date is not valid", 400);
+    if (input.receiptDate > periods.today()) httpFail.raise("Receipt date cannot be in the future", 400);
 
     const receipt = await db.transaction().execute(async (trx) => {
       const made = await ledger.recordPayment(trx, {
@@ -21,7 +23,8 @@ export async function handle(request: Request, { admin }: Context) {
         refNo: input.refNo?.trim() || null,
         applyTo: input.applyTo,
         note: input.note?.trim() || null,
-        receiptNo: input.receiptNo?.trim() || null,
+        receiptNo: input.receiptNo.trim(),
+        receiptDate: input.receiptDate,
         adminId: admin.id,
       });
       const [view] = await ledger.receiptsView(trx, { receiptId: made.receiptId, includeVoid: true, limit: 1 });

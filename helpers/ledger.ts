@@ -15,6 +15,8 @@ export type Target = {
 export type ReceiptView = {
   receiptId: number;
   receiptNo: string;
+  /** The date on the receipt (YYYY-MM-DD). Can be later than the payment date. */
+  receiptDate: string;
   approvedAt: Date;
   approvedByName: string;
   voided: boolean;
@@ -41,7 +43,10 @@ type PaymentInput = {
   refNo: string | null;
   applyTo: ApplyToPref;
   note: string | null;
-  receiptNo: string | null;
+  /** Typed by the committee from the receipt book. The system never generates it. */
+  receiptNo: string;
+  /** YYYY-MM-DD: the day the receipt is issued. */
+  receiptDate: string;
   adminId: number;
 };
 
@@ -98,21 +103,6 @@ async function allocate(
   return { allocated: amount - remaining, advance: remaining };
 }
 
-async function nextReceiptNo(ex: Ex): Promise<string> {
-  for (let i = 0; i < 25; i++) {
-    const res = await sql<{ n: string }>`select nextval('receipt_no_seq')::text as n`.execute(ex);
-    const candidate = res.rows[0].n;
-    const taken = await ex
-      .selectFrom("receipts")
-      .select("id")
-      .where("receiptNo", "=", candidate)
-      .where("voidedAt", "is", null)
-      .executeTakeFirst();
-    if (!taken) return candidate;
-  }
-  return httpFail.raise("Could not generate a free receipt number", 500);
-}
-
 export const ledger = {
   targets,
   credit,
@@ -151,18 +141,15 @@ export const ledger = {
       if (dup) httpFail.raise(`Reference ${input.refNo} is already recorded on another receipt`, 409);
     }
 
-    let receiptNo = input.receiptNo?.trim() || null;
-    if (receiptNo) {
-      const taken = await ex
-        .selectFrom("receipts")
-        .select("id")
-        .where("receiptNo", "=", receiptNo)
-        .where("voidedAt", "is", null)
-        .executeTakeFirst();
-      if (taken) httpFail.raise(`Receipt number ${receiptNo} is already used`, 409);
-    } else {
-      receiptNo = await nextReceiptNo(ex);
-    }
+    const receiptNo = input.receiptNo.trim();
+    if (!receiptNo) httpFail.raise("Enter the receipt number from your receipt book", 400);
+    const taken = await ex
+      .selectFrom("receipts")
+      .select("id")
+      .where("receiptNo", "=", receiptNo)
+      .where("voidedAt", "is", null)
+      .executeTakeFirst();
+    if (taken) httpFail.raise(`Receipt number ${receiptNo} is already used`, 409);
 
     const payment = await ex
       .insertInto("ledgerEntries")
@@ -184,7 +171,12 @@ export const ledger = {
 
     const receipt = await ex
       .insertInto("receipts")
-      .values({ receiptNo, paymentId: payment.id, approvedBy: input.adminId })
+      .values({
+        receiptNo,
+        paymentId: payment.id,
+        approvedBy: input.adminId,
+        approvedAt: new Date(`${input.receiptDate}T12:00:00+05:30`),
+      })
       .returning("id")
       .executeTakeFirstOrThrow();
     return { receiptId: receipt.id, receiptNo };
@@ -250,6 +242,7 @@ export const ledger = {
   ): Promise<ReceiptView[]> {
     const res = await sql<Omit<ReceiptView, "allocations" | "advance" | "voided"> & { receiptVoidedAt: Date | null }>`
       select r.id as receipt_id, r.receipt_no, r.approved_at, r.voided_at as receipt_voided_at,
+        to_char(r.approved_at at time zone 'Asia/Kolkata', 'YYYY-MM-DD') as receipt_date,
         ad.name as approved_by_name, p.id as payment_id, p.amount, p.void_reason,
         to_char(p.pay_date, 'YYYY-MM-DD') as pay_date, p.pay_mode, p.ref_no, p.apply_to, p.note,
         c.id as consumer_id, c.plot_no, c.name

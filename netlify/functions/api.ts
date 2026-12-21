@@ -1,6 +1,7 @@
 import type { Config } from "@netlify/functions";
 import superjson from "superjson";
 import { routes, middleware } from "../generated/routes.gen";
+
 /**
  * Serves every endpoint under /_api/<folder>/<name> exactly like the Floot runtime did:
  *   GET/POST /_api/admin/consumers  ->  endpoints/admin/consumers_GET.ts  handle(request, ctx)

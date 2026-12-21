@@ -10,8 +10,10 @@ export const paymentFields = {
   refNo: z.string().trim().max(60).nullable().optional(),
   applyTo: z.enum(["arrears", "current"]),
   note: z.string().trim().max(200).nullable().optional(),
-  /** Leave blank to take the next number; type one to match the paper receipt book. */
-  receiptNo: z.string().trim().max(20).nullable().optional(),
+  /** Typed from the paper receipt book. The system does not generate receipt numbers. */
+  receiptNo: z.string().trim().min(1, "Enter the receipt number").max(20),
+  /** The date on the receipt: it can be later than the payment date. */
+  receiptDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Choose the receipt date"),
 };
 
 export const schema = z.object(paymentFields);

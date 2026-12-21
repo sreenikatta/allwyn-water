@@ -22,13 +22,14 @@ export const ReceiptCard = ({ receipt, actions, className }: Props) => {
     <div className={styles.head}>
       <div>
         <span className={styles.no}>{tr(language, `రసీదు #${receipt.receiptNo}`, `Receipt #${receipt.receiptNo}`)}</span>
-        <span className={styles.date}>{money.date(receipt.payDate)}</span>
+        <span className={styles.date}>{money.date(receipt.receiptDate)}</span>
       </div>
       <div className={styles.amount}>{money.rupees(receipt.amount)}</div>
     </div>
     <p className={styles.meta}>
       {receipt.plotNo} · {receipt.name} · {money.mode(receipt.payMode, language === "te" ? "te-IN" : "en-IN")}
       {receipt.refNo ? ` · ${receipt.refNo}` : ""}
+      {receipt.payDate !== receipt.receiptDate ? ` · ${tr(language, "చెల్లింపు తేదీ", "Paid on")} ${money.date(receipt.payDate)}` : ""}
     </p>
     <ul className={styles.alloc}>
       {receipt.allocations.map((a, i) => (

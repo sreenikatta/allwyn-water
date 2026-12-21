@@ -36,6 +36,7 @@ export const PaymentDialog = ({ editing, consumers, onClose }: Props) => {
   const [refNo, setRefNo] = useState(editing?.refNo ?? "");
   const [applyTo, setApplyTo] = useState<"arrears" | "current">(editing?.applyTo ?? "arrears");
   const [receiptNo, setReceiptNo] = useState(editing?.receiptNo ?? "");
+  const [receiptDate, setReceiptDate] = useState(editing?.receiptDate ?? periods.today());
   const [note, setNote] = useState(editing?.note ?? "");
 
   const consumer = consumers.find((c) => c.plotNo === plotNo.trim().toUpperCase());
@@ -45,6 +46,7 @@ export const PaymentDialog = ({ editing, consumers, onClose }: Props) => {
       if (!consumer) throw new Error(tr(language, "ఈ ప్లాట్ కనబడలేదు", "Plot not found"));
       const value = parseInt(amount, 10);
       if (!Number.isFinite(value) || value < 1) throw new Error(tr(language, "అందిన మొత్తాన్ని నమోదు చేయండి", "Enter the amount received"));
+      if (!receiptNo.trim()) throw new Error(tr(language, "రసీదు నంబర్ నమోదు చేయండి", "Enter the receipt number"));
       const body = {
         consumerId: consumer.id,
         amount: value,
@@ -53,7 +55,8 @@ export const PaymentDialog = ({ editing, consumers, onClose }: Props) => {
         refNo: payMode === "cash" ? null : refNo.trim() || null,
         applyTo,
         note: note.trim() || null,
-        receiptNo: receiptNo.trim() || null,
+        receiptNo: receiptNo.trim(),
+        receiptDate,
       };
       return editing
         ? postAdminPaymentEdit({ receiptId: editing.receiptId, ...body }, adminSession.init())
@@ -141,9 +144,15 @@ export const PaymentDialog = ({ editing, consumers, onClose }: Props) => {
         <div className={shared.fieldGrid}>
           <div>
             <label className={shared.label} htmlFor="rn">
-              {tr(language, "రసీదు నంబర్", "Receipt no.")} <span className={shared.sub}>({tr(language, "ఖాళీగా ఉంచితే తదుపరి నంబర్", "blank = next number")})</span>
+              {tr(language, "రసీదు నంబర్", "Receipt no.")} <span className={shared.sub}>({tr(language, "రసీదు పుస్తకం ప్రకారం", "as in your receipt book")})</span>
             </label>
-            <Input id="rn" value={receiptNo} onChange={(e) => setReceiptNo(e.target.value)} />
+            <Input id="rn" value={receiptNo} onChange={(e) => setReceiptNo(e.target.value)} autoComplete="off" />
+          </div>
+          <div>
+            <label className={shared.label} htmlFor="rdt">
+              {tr(language, "రసీదు తేదీ", "Receipt date")}
+            </label>
+            <Input id="rdt" type="date" value={receiptDate} max={periods.today()} onChange={(e) => setReceiptDate(e.target.value)} />
           </div>
           <div>
             <label className={shared.label} htmlFor="rt">{tr(language, "గమనిక", "Note")}</label>
@@ -154,7 +163,7 @@ export const PaymentDialog = ({ editing, consumers, onClose }: Props) => {
         {save.error && <p className={shared.error}>{save.error.message}</p>}
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>{tr(language, "రద్దు", "Cancel")}</Button>
-          <Button onClick={() => save.mutate()} disabled={save.isPending}>
+          <Button onClick={() => save.mutate()} disabled={save.isPending || !receiptNo.trim()}>
             {save.isPending ? "…" : editing ? tr(language, "మార్పులు సేవ్ చేయి", "Save changes") : tr(language, "సేవ్ చేసి రసీదు జారీ చేయి", "Save & issue receipt")}
           </Button>
         </DialogFooter>

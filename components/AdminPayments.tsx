@@ -99,8 +99,8 @@ export const AdminPayments = ({ role }: { role: "super_admin" | "treasurer" | "s
                     const locale = language === "te" ? "te-IN" : "en-IN";
                     const allocationText = r.allocations.map((a) => `${money.head(a.label, locale)}: ${money.rupees(a.amount)}`).join("\n");
                     const message = language === "te"
-                      ? `*ఆల్విన్ హౌసింగ్ కాలనీ వెల్ఫేర్ అసోసియేషన్*\n*నీటి బిల్లు చెల్లింపు రసీదు*\nరసీదు నంబర్: ${r.receiptNo}\nతేదీ: ${money.date(r.payDate)}\nప్లాట్: ${r.plotNo}\nపేరు: ${r.name}\nమొత్తం: ${money.rupees(r.amount)}\nవిధానం: ${money.mode(r.payMode, locale)}${r.refNo ? `\nరిఫరెన్స్: ${r.refNo}` : ""}\nజమ చేసిన వివరాలు:\n${allocationText}${r.advance > 0 ? `\nఅడ్వాన్స్: ${money.rupees(r.advance)}` : ""}\n\nధన్యవాదాలు.\nAHCWA Phase 2`
-                      : `*Allwyn Housing Colony Welfare Association*\n*Water Bill Payment Receipt*\nReceipt No: ${r.receiptNo}\nDate: ${money.date(r.payDate)}\nPlot: ${r.plotNo}\nName: ${r.name}\nAmount: ${money.rupees(r.amount)}\nMode: ${money.mode(r.payMode, locale)}${r.refNo ? `\nReference: ${r.refNo}` : ""}\nApplied to:\n${allocationText}${r.advance > 0 ? `\nAdvance: ${money.rupees(r.advance)}` : ""}\n\nThank you.\nAHCWA Phase 2`;
+                      ? `*ఆల్విన్ హౌసింగ్ కాలనీ వెల్ఫేర్ అసోసియేషన్*\n*నీటి బిల్లు చెల్లింపు రసీదు*\nరసీదు నంబర్: ${r.receiptNo}\nరసీదు తేదీ: ${money.date(r.receiptDate)}\nచెల్లింపు తేదీ: ${money.date(r.payDate)}\nప్లాట్: ${r.plotNo}\nపేరు: ${r.name}\nమొత్తం: ${money.rupees(r.amount)}\nవిధానం: ${money.mode(r.payMode, locale)}${r.refNo ? `\nరిఫరెన్స్: ${r.refNo}` : ""}\nజమ చేసిన వివరాలు:\n${allocationText}${r.advance > 0 ? `\nఅడ్వాన్స్: ${money.rupees(r.advance)}` : ""}\n\nధన్యవాదాలు.\nAHCWA Phase 2`
+                      : `*Allwyn Housing Colony Welfare Association*\n*Water Bill Payment Receipt*\nReceipt No: ${r.receiptNo}\nReceipt date: ${money.date(r.receiptDate)}\nPayment date: ${money.date(r.payDate)}\nPlot: ${r.plotNo}\nName: ${r.name}\nAmount: ${money.rupees(r.amount)}\nMode: ${money.mode(r.payMode, locale)}${r.refNo ? `\nReference: ${r.refNo}` : ""}\nApplied to:\n${allocationText}${r.advance > 0 ? `\nAdvance: ${money.rupees(r.advance)}` : ""}\n\nThank you.\nAHCWA Phase 2`;
                     return digits.length === 10 ? <Button asChild variant="outline" size="sm"><a href={`https://wa.me/91${digits}?text=${encodeURIComponent(message)}`} target="_blank" rel="noopener noreferrer"><MessageCircle size={14} /> {tr(language, "వాట్సాప్ రసీదు", "WhatsApp receipt")}</a></Button> : null;
                   })()}
                   {role === "super_admin" && <>
@@ -155,9 +155,10 @@ export const AdminPayments = ({ role }: { role: "super_admin" | "treasurer" | "s
         onOpenChange={setCsvOpen}
         title={tr(language, "రసీదుల జాబితా", "Receipts")}
         filename="ahcwa-receipts.csv"
-        header={["Receipt no", "Plot", "Name", "Pay date", "Mode", "Reference", "Amount", "Applied to", "Advance", "Status", "Approved by", "Void reason"]}
+        header={["Receipt no", "Receipt date", "Plot", "Name", "Pay date", "Mode", "Reference", "Amount", "Applied to", "Advance", "Status", "Approved by", "Void reason"]}
         rows={filtered.map((r) => [
           r.receiptNo,
+          r.receiptDate,
           r.plotNo,
           r.name,
           r.payDate,
