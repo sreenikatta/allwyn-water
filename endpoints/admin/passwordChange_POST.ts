@@ -21,6 +21,11 @@ export async function handle(request: Request, { admin }: Context) {
       httpFail.raise("The current password is not correct", 403);
     }
 
+    const others = await db.selectFrom("admins").select("passwordHash").where("active", "=", true).where("id", "<>", admin.id).execute();
+    if (others.some((o) => adminAuth.verifyPassword(input.newPassword, o.passwordHash))) {
+      httpFail.raise("This password is already used by another admin. Choose a different password, because the password decides who signs in.", 409);
+    }
+
     const currentToken = /^Bearer ([a-f0-9]{64})$/.exec(request.headers.get("authorization") ?? "")?.[1] ?? "";
     const currentHash = createHash("sha256").update(currentToken).digest("hex");
     await db.transaction().execute(async (trx) => {

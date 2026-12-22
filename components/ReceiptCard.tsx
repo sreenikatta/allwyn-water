@@ -31,6 +31,9 @@ export const ReceiptCard = ({ receipt, actions, className }: Props) => {
       {receipt.refNo ? ` · ${receipt.refNo}` : ""}
       {receipt.payDate !== receipt.receiptDate ? ` · ${tr(language, "చెల్లింపు తేదీ", "Paid on")} ${money.date(receipt.payDate)}` : ""}
     </p>
+    {receipt.note && (
+      <p className={styles.meta}>{tr(language, "గమనిక", "Note")}: {receipt.note}</p>
+    )}
     <ul className={styles.alloc}>
       {receipt.allocations.map((a, i) => (
         <li key={i}>

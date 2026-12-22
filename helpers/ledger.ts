@@ -1,6 +1,7 @@
 import { sql, type Kysely } from "kysely";
 import type { ApplyToPref, DB, PayMode } from "./schema";
 import { httpFail } from "./httpFail";
+import { receiptToken } from "./receiptToken";
 
 type Ex = Kysely<DB>;
 
@@ -17,6 +18,8 @@ export type ReceiptView = {
   receiptNo: string;
   /** The date on the receipt (YYYY-MM-DD). Can be later than the payment date. */
   receiptDate: string;
+  /** Unguessable token that opens this receipt's print page. */
+  printToken: string;
   approvedAt: Date;
   approvedByName: string;
   voided: boolean;
@@ -240,7 +243,7 @@ export const ledger = {
     ex: Ex,
     opts: { consumerId?: number; receiptId?: number; includeVoid: boolean; limit: number },
   ): Promise<ReceiptView[]> {
-    const res = await sql<Omit<ReceiptView, "allocations" | "advance" | "voided"> & { receiptVoidedAt: Date | null }>`
+    const res = await sql<Omit<ReceiptView, "allocations" | "advance" | "voided" | "printToken"> & { receiptVoidedAt: Date | null }>`
       select r.id as receipt_id, r.receipt_no, r.approved_at, r.voided_at as receipt_voided_at,
         to_char(r.approved_at at time zone 'Asia/Kolkata', 'YYYY-MM-DD') as receipt_date,
         ad.name as approved_by_name, p.id as payment_id, p.amount, p.void_reason,
@@ -271,6 +274,7 @@ export const ledger = {
       return {
         ...rest,
         voided: receiptVoidedAt !== null,
+        printToken: receiptToken(r.receiptId),
         allocations: mine.map((a) => ({
           label: a.kind === "opening_arrears" ? "Opening arrears" : (a.period ?? "Bill"),
           amount: a.amount,

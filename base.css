@@ -91,8 +91,20 @@
 html, body { margin: 0; padding: 0; }
 body { font-family: var(--font-family-base); background: var(--background); color: var(--foreground); }
 button, input, select, textarea { font-family: inherit; }
+
 :root {
   --safe-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
   --safe-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
 }
 body { padding-top: var(--safe-top); padding-bottom: var(--safe-bottom); }
+body::before, body::after {
+  content: "";
+  position: fixed;
+  left: 0;
+  right: 0;
+  z-index: 1500;
+  pointer-events: none;
+  background: var(--background);
+}
+body::before { top: 0; height: var(--safe-top); }
+body::after { bottom: 0; height: var(--safe-bottom); }

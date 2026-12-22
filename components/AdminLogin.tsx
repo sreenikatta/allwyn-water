@@ -17,7 +17,7 @@ interface Props {
 
 export const AdminLogin = ({ hasAdmin, onAuthed }: Props) => {
   const { language } = useLanguage();
-  const [name, setName] = useState("");
+  const [name, setName] = useState(hasAdmin ? "admin" : "");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
 
@@ -46,9 +46,9 @@ export const AdminLogin = ({ hasAdmin, onAuthed }: Props) => {
         }}
       >
         <label className={shared.label} htmlFor="an">
-          {tr(language, "అడ్మిన్ పేరు", "Admin name")}
+          {hasAdmin ? tr(language, "యూజర్ నేమ్", "Username") : tr(language, "అడ్మిన్ పేరు", "Admin name")}
         </label>
-        <Input id="an" value={name} onChange={(e) => setName(e.target.value)} placeholder={tr(language, "అడ్మిన్ పేరు నమోదు చేయండి", "Enter admin name")} autoComplete="username" />
+        <Input id="an" value={name} onChange={(e) => setName(e.target.value)} readOnly={hasAdmin} placeholder={tr(language, "అడ్మిన్ పేరు నమోదు చేయండి", "Enter admin name")} autoComplete="username" />
         <label className={shared.label} htmlFor="ap">
           {tr(language, "పాస్‌వర్డ్", "Password")} {!hasAdmin && <span className={shared.sub}>{tr(language, "(కనీసం 8 అక్షరాలు)", "(min 8 characters)")}</span>}
         </label>
@@ -73,6 +73,7 @@ export const AdminLogin = ({ hasAdmin, onAuthed }: Props) => {
             />
           </>
         )}
+        {hasAdmin && <p className={shared.sub} style={{ marginTop: 8 }}>{tr(language, "మీ పాస్వర్డ్ ఆధారంగా మీ అధికారాలు (సూపర్ అడ్మిన్ / కోశాధికారి / కార్యదర్శి) నిర్ణయమవుతాయి.", "Your password decides your access (Super Admin / Treasurer / Secretary).")}</p>}
         {submit.error && <p className={shared.error}>{submit.error.message}</p>}
         <Button type="submit" size="lg" disabled={submit.isPending || !name.trim() || !password} style={{ marginTop: 12 }}>
           {submit.isPending ? "…" : tr(language, hasAdmin ? "లాగిన్" : "సూపర్ అడ్మిన్ సృష్టించండి", hasAdmin ? "Sign in" : "Create Super Admin")}

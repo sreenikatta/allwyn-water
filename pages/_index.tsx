@@ -1,20 +1,53 @@
-import { useState } from "react";
-import { Link } from "react-router";
-import { useMutation } from "@tanstack/react-query";
-import { Copy, LogOut, MessageCircle } from "lucide-react";
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { Copy, Lock, LogOut, MessageCircle } from "lucide-react";
 import { postConsumerLookup, type PlotView } from "../endpoints/consumer/lookup_POST.schema";
+import { getAuthStatus } from "../endpoints/auth/status_GET.schema";
+import { adminSession } from "../helpers/adminSession";
 import { money } from "../helpers/money";
 import { toast } from "../helpers/toast";
+import { AdminLogin } from "../components/AdminLogin";
 import { Badge } from "../components/Badge";
 import { Button } from "../components/Button";
 import { Input } from "../components/Input";
 import { ReceiptCard } from "../components/ReceiptCard";
+import { Skeleton } from "../components/Skeleton";
 import styles from "./_index.module.css";
 import { LanguageSwitch, tr, useLanguage } from "../helpers/language";
 
 const UPI_ID = "allwy93969@barodampay";
 const HELPLINE = "919885581555";
 const WARN_AT = 900;
+
+const SAVED_KEY = "ahcwa_member_login";
+const STAY_KEY = "ahcwa-stay-members";
+type SavedLogin = { query: string; code: string };
+
+function loadSavedLogin(): SavedLogin | null {
+  try {
+    const raw = localStorage.getItem(SAVED_KEY);
+    if (!raw) return null;
+    const v = JSON.parse(raw);
+    return typeof v?.query === "string" && typeof v?.code === "string" ? v : null;
+  } catch {
+    return null;
+  }
+}
+function saveLogin(query: string, code: string) {
+  try {
+    localStorage.setItem(SAVED_KEY, JSON.stringify({ query, code }));
+  } catch {
+    /* storage unavailable */
+  }
+}
+function clearSavedLogin() {
+  try {
+    localStorage.removeItem(SAVED_KEY);
+  } catch {
+    /* storage unavailable */
+  }
+}
 
 function DueRow({ label, amount, outstanding, language }: { label: string; amount: number; outstanding: number; language: "te" | "en" }) {
   const paid = outstanding === 0;
@@ -99,8 +132,23 @@ function PlotSection({ plot, language }: { plot: PlotView; language: "te" | "en"
 
 export default function IndexPage() {
   const { language } = useLanguage();
-  const [query, setQuery] = useState("");
-  const [code, setCode] = useState("");
+  const navigate = useNavigate();
+  const [saved] = useState(loadSavedLogin);
+  const [query, setQuery] = useState(saved?.query ?? "");
+  const [code, setCode] = useState(saved?.code ?? "");
+  const [adminMode, setAdminMode] = useState(false);
+  const authStatus = useQuery({ queryKey: ["auth", "status"], queryFn: () => getAuthStatus(), enabled: adminMode });
+
+  // A signed-in admin goes straight to the committee screen when the app opens.
+  useEffect(() => {
+    let stay = false;
+    try {
+      stay = !!sessionStorage.getItem(STAY_KEY);
+    } catch {
+      /* storage unavailable */
+    }
+    if (adminSession.get() && !stay) navigate("/admin", { replace: true });
+  }, [navigate]);
 
   const lookup = useMutation({
     mutationFn: async () => {
@@ -109,7 +157,17 @@ export default function IndexPage() {
       }
       return postConsumerLookup({ query, code });
     },
+    onSuccess: () => saveLogin(query, code),
+    onError: (e: Error) => {
+      if (/wrong/i.test(e.message)) clearSavedLogin();
+    },
   });
+
+  // Members who signed in before are signed in again automatically, until they tap Logout.
+  useEffect(() => {
+    if (saved && !adminSession.get()) lookup.mutate();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const plots = lookup.data?.plots;
   const totalDue = plots?.reduce((s, p) => s + p.totalDue, 0) ?? 0;
@@ -123,7 +181,21 @@ export default function IndexPage() {
     }
   };
 
+  const openAdmin = () => {
+    if (adminSession.get()) {
+      try {
+        sessionStorage.removeItem(STAY_KEY);
+      } catch {
+        /* storage unavailable */
+      }
+      navigate("/admin");
+    } else {
+      setAdminMode(true);
+    }
+  };
+
   const logout = () => {
+    clearSavedLogin();
     lookup.reset();
     setQuery("");
     setCode("");
@@ -135,12 +207,32 @@ export default function IndexPage() {
       <meta name="description" content="Allwyn Colony Phase 2 water bills and receipts" />
 
       <header className={styles.top}>
+        <img src="/logo.png" alt="" width={56} height={56} style={{ display: "block", margin: "0 auto 8px", borderRadius: "50%", background: "#fff", objectFit: "contain" }} />
         <p className={styles.org}>{tr(language, "ఆల్విన్ హౌసింగ్ కాలనీ వెల్ఫేర్ అసోసియేషన్", "Allwyn Housing Colony Welfare Association · Phase 2")}</p>
-        <div style={{ display: "flex", justifyContent: "center", marginTop: 8 }}><LanguageSwitch /></div>
+        <div style={{ display: "flex", justifyContent: "center", gap: 8, marginTop: 8 }}>
+          <LanguageSwitch />
+          <Button size="sm" variant="outline" onClick={openAdmin}>
+            <Lock size={14} /> {tr(language, "అడ్మిన్", "Admin")}
+          </Button>
+        </div>
       </header>
 
       <main className={styles.main}>
-        {!plots && (
+        {adminMode && (
+          <>
+            <Button variant="ghost" onClick={() => setAdminMode(false)} style={{ alignSelf: "flex-start" }}>
+              ← {tr(language, "సభ్యుల లాగిన్", "Member login")}
+            </Button>
+            {authStatus.data ? (
+              <AdminLogin hasAdmin={authStatus.data.hasAdmin} onAuthed={() => navigate("/admin")} />
+            ) : authStatus.error ? (
+              <p className={styles.error}>{authStatus.error.message}</p>
+            ) : (
+              <Skeleton style={{ height: 200 }} />
+            )}
+          </>
+        )}
+        {!adminMode && !plots && (
           <form
             className={styles.login}
             onSubmit={(e) => {
@@ -181,7 +273,7 @@ export default function IndexPage() {
           </form>
         )}
 
-        {plots && (
+        {!adminMode && plots && (
           <>
             {totalDue >= WARN_AT && (
               <div className={styles.warn} role="alert">
@@ -231,9 +323,6 @@ export default function IndexPage() {
         )}
       </main>
 
-      <footer className={styles.footer}>
-        <Link to="/admin">{tr(language, "కమిటీ లాగిన్", "Committee login")}</Link>
-      </footer>
     </div>
   );
 }

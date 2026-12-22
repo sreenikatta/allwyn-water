@@ -19,6 +19,10 @@ export async function handle(request: Request, { admin }: Context) {
       await sql`select pg_advisory_xact_lock(7316)`.execute(trx);
       const duplicate = await trx.selectFrom("admins").select("id").where(sql<boolean>`lower(name) = lower(${input.name})`).executeTakeFirst();
       if (duplicate) httpFail.raise("An admin with this name already exists", 409);
+      const activeAdmins = await trx.selectFrom("admins").select("passwordHash").where("active", "=", true).execute();
+      if (activeAdmins.some((a) => adminAuth.verifyPassword(input.password, a.passwordHash))) {
+        httpFail.raise("This password is already used by another admin. Choose a different password, because the password decides who signs in.", 409);
+      }
       return trx.insertInto("admins").values({ name: input.name, role: input.role, passwordHash: adminAuth.hashPassword(input.password), active: true })
         .returning(["id", "name", "role", "active"]).executeTakeFirstOrThrow();
     });
