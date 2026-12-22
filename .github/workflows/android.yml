@@ -8,6 +8,7 @@ jobs:
     env:
       SITE_URL: https://allwyn-water.netlify.app
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -31,6 +32,12 @@ jobs:
           }
           EOF
           npx cap add android
+      - name: App icon from the association logo
+        run: |
+          cd app
+          cp -r ../assets ./assets
+          npm install --save-dev @capacitor/assets@3
+          npx capacitor-assets generate --android --assetPath assets || echo "Icon step skipped, the default icon is used"
           npx cap sync android
       - name: Build the APK
         run: cd app/android && chmod +x gradlew && ./gradlew assembleDebug
